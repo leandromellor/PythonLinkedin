@@ -1,0 +1,64 @@
+def main():
+    print("🚀 Starting LinkedIn Easy Apply automation...")
+    
+    driver = None
+    
+    try:
+        # ...existing setup code...
+        
+        job_listings = job_scraper.scrape_jobs(search_query, location)
+        
+        print(f"📊 Found {len(job_listings)} Easy Apply jobs")
+        
+        if not job_listings:
+            print("❌ No Easy Apply jobs found")
+            input("Press Enter to close browser...")
+            return
+        
+        # Print first few jobs for verification
+        for i, job in enumerate(job_listings[:3]):
+            print(f"Job {i+1}: {job['title']}")
+        
+        # Check if resume exists
+        resume_path = r"C:\Users\leand\PythonLinkedin\linkedin-job-applier\src\data\resume.pdf"
+        if not os.path.exists(resume_path):
+            print(f"❌ Resume not found at: {resume_path}")
+            input("Press Enter to close browser...")
+            return
+        
+        print("✅ Resume found, starting job applications...")
+        
+        job_applier = JobApplier(authenticator, resume_path)
+        
+        # THIS IS THE CRITICAL PART - Apply to each job
+        applied_count = 0
+        for i, job in enumerate(job_listings):
+            print(f"\n🎯 Starting application {i+1}/{len(job_listings)}: {job['title']}")
+            
+            try:
+                success = job_applier.apply_to_job(job)
+                if success:
+                    applied_count += 1
+                    print(f"✅ Application {i+1} successful!")
+                else:
+                    print(f"❌ Application {i+1} failed!")
+            except Exception as e:
+                print(f"❌ Error applying to job {i+1}: {e}")
+            
+            time.sleep(5)  # Wait between applications to avoid being flagged
+        
+        print(f"\n🏁 Completed! Successfully applied to {applied_count} out of {len(job_listings)} jobs")
+        
+    except Exception as e:
+        print(f"❌ Main error: {e}")
+        import traceback
+        traceback.print_exc()
+    
+    finally:
+        if driver:
+            print("Press Enter to close browser...")
+            input()
+            driver.quit()
+
+if __name__ == "__main__":
+    main()
